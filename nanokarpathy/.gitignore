@@ -1,0 +1,51 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# --- Editor / OS ---
+.vscode/
+.idea/
+.DS_Store
+*.swp
+
+# --- ML artifacts (these can be HUGE — do not commit) ---
+data/raw/
+data/processed/
+data/cache/
+data/*.bin
+data/*.parquet
+data/*.arrow
+checkpoints/
+runs/
+wandb/
+*.ckpt
+*.pt
+*.safetensors
+
+# --- Tokenizer artifacts (small but rebuildable) ---
+nanokarpathy/data/tokenizer/*.model
+nanokarpathy/data/tokenizer/*.vocab
+
+# --- Karpathy corpus (large + we may want to redistribute via script, not git) ---
+nanokarpathy/data/karpathy/raw/
+nanokarpathy/data/karpathy/processed/
+
+# --- HuggingFace cache ---
+.cache/
+.huggingface/
+
+# --- Test/build artifacts ---
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/

@@ -1,0 +1,78 @@
+# pyproject.toml — single source of truth for nanokarpathy's metadata + deps.
+#
+# Why pyproject.toml and not setup.py / requirements.txt:
+#   - one file, modern standard (PEP 517/518/621)
+#   - works with `pip install -e .` for editable installs
+#   - lets us declare optional extras (e.g. `pip install -e .[whisper]`)
+#
+# Pins are loose — we want this to keep working as the ecosystem moves.
+# If a future version breaks something, pin it down then.
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nanokarpathy"
+version = "0.1.0"
+description = "A tiny MoE transformer (Kimi-K2-inspired) fine-tuned to talk like Andrej Karpathy."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "Sai Vineeth Akula", email = "sxa8631@mavs.uta.edu" },
+]
+keywords = ["llm", "transformer", "moe", "muonclip", "karpathy", "from-scratch"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+]
+
+# Core deps — kept deliberately small.
+# We avoid:
+#   - transformers (we ARE building the transformer; using HF here would defeat the point)
+#   - accelerate (single-machine, not needed)
+#   - flash-attn (CUDA only; we're on MPS)
+dependencies = [
+  "torch>=2.2",                # MPS backend support
+  "numpy>=1.24",
+  "sentencepiece>=0.2",        # tokenizer
+  "datasets>=2.18",            # streaming FineWeb-Edu
+  "tqdm>=4.66",                # progress bars
+  "requests>=2.31",            # crawlers
+  "beautifulsoup4>=4.12",      # blog crawling
+  "pyyaml>=6.0",               # config files
+]
+
+[project.optional-dependencies]
+# Crawlers / persona corpus building — heavy, pull on demand.
+crawl = [
+  "yt-dlp>=2024.1",            # YouTube + podcast audio
+  "youtube-transcript-api>=0.6",
+  "openai-whisper>=20231117",  # podcast transcription
+]
+# Dev tooling.
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.4",                 # lint + format
+]
+
+[project.scripts]
+# CLI entry points — defined here so `pip install -e .` wires them up.
+nano-train-tokenizer = "nanokarpathy.data.tokenizer:_cli"
+nano-pretrain        = "nanokarpathy.train.train_pretrain:_cli"
+nano-sft             = "nanokarpathy.train.train_sft:_cli"
+nano-chat            = "nanokarpathy.chat:_cli"
+
+[tool.setuptools.packages.find]
+include = ["nanokarpathy*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+# We're writing teaching code — don't be precious about unused imports during dev.
+ignore = ["E501", "F401"]
